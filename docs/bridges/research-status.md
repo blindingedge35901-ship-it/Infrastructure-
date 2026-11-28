@@ -90,3 +90,50 @@ The FHWA 2025/2026 published aggregate tables remain source-reported baselines. 
 
 ## Publication status
 Internal working record only. Not approved for publication. All provisional findings above require source-by-source verification.
+
+## Colorado 2026 SNBI source-file validation — 2026-11-28
+
+A complete Colorado 2026 SNBI JSON file was supplied and ingested locally:
+`CO26.json`, 27,760,308 bytes, SHA-256
+`31d2d0df1964b4776e1e7458c1fc8d44c9b1dfe8a42521aca212b5085d20ab61`.
+The JSON parsed as 9,018 bridge objects, matching FHWA's published Colorado
+2026 count. All records had nonblank string BID01 values and no duplicate
+BID01 values were found. BL01 was 8 on all records.
+
+A record-level condition calculation using the lowest applicable numeric
+value among BC01–BC04 and the FHWA Good/Fair/Poor thresholds reproduced the
+published Colorado distribution exactly: Good 2,882, Fair 5,736, Poor 400.
+All 9,018 calculated classifications matched the FHWA-calculated BC12 value.
+This validates this file's count and condition classification against the
+published summary; it is not full SNBI schema validation or a forecast.
+
+The file contains populated repeating collections: Features 22,453;
+nested Routes 12,549; SpanSets 9,281; SubstructureSets 13,347;
+PostingEvaluations 68,540; PostingStatuses 9,223; Inspections 26,644;
+Elements 72,696; Works 26,574. Explicitly empty collection states were
+observed for SubstructureSets (439 bridges), PostingEvaluations (1,832),
+Inspections (89), and Elements (281). Collection presence is coverage
+metadata, not an engineering condition.
+
+Open source-data issues:
+- BID03 is absent on 272 records, despite current validation guidance
+  describing it as required with 0 used for no previous bridge number. Do
+  not silently fill these values; check the applicable validation version.
+- BG01 is absent on 66 records. Preserve as missing pending field-specific
+  rule review.
+- Summed record-level BG16 deck area is 57,475,967.6 sq ft, while the
+  previously captured FHWA Colorado summary total is 57,468,269 sq ft, a
+  difference of about 7,699 sq ft. Record-level BG16 values are internally
+  consistent with the 2026–27 geometry calculation to within rounding, but
+  the published aggregate discrepancy remains unresolved.
+
+The detailed audit is
+`docs/bridges/colorado-2026-snbi-json-acquisition-qa-audit-2026-11-28.md`.
+The original source file is not committed to GitHub; only its hash and compact
+QA findings are retained.
+
+The JSON adapter now hashes and parses the same byte buffer, retains Feature
+objects including the original Routes key, and reports nested Routes
+missing/null/empty/populated states. Regression tests cover these cases,
+UTF-8 BOM handling, exact-byte hashing, duplicate IDs, and malformed nested
+collections. Synthetic tests are not a substitute for full FHWA validation.
