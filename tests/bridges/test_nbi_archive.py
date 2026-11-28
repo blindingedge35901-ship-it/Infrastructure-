@@ -52,8 +52,8 @@ class TestNbiArchiveReader(unittest.TestCase):
             with zipfile.ZipFile(path, "w") as archive:
                 archive.writestr(
                     "CO25.txt",
-                    "STATE_CODE_001,STRUCTURE_NUMBER_008,RECORD_TYPE_005A,VALUE\\n"
-                    "CO,'0001',1,caf\\xe9\\n".encode("latin-1"),
+                    ("STATE_CODE_001,STRUCTURE_NUMBER_008,RECORD_TYPE_005A,VALUE\\n"
+                     "CO,'0001',1,caf\\xe9\\n").encode("latin-1"),
                 )
             _, members, rows = read_nbi_archive(path, states=("CO",))
             self.assertEqual(members[0].row_count, 1)
