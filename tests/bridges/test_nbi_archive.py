@@ -46,6 +46,20 @@ class TestNbiArchiveReader(unittest.TestCase):
             self.assertEqual(rows[0]["raw_values"][-1], "EXTRA")
             self.assertEqual(rows[1]["fields"]["VALUE"], "B")
 
+    def test_falls_back_to_latin1_for_legacy_member_bytes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "2025del.zip"
+            with zipfile.ZipFile(path, "w") as archive:
+                archive.writestr(
+                    "CO25.txt",
+                    "STATE_CODE_001,STRUCTURE_NUMBER_008,RECORD_TYPE_005A,VALUE\\n"
+                    "CO,'0001',1,caf\\xe9\\n".encode("latin-1"),
+                )
+            _, members, rows = read_nbi_archive(path, states=("CO",))
+            self.assertEqual(members[0].row_count, 1)
+            self.assertEqual(rows[0]["source_text_encoding"], "latin-1")
+            self.assertEqual(rows[0]["fields"]["VALUE"], "caf\u00e9")
+
     def test_rejects_duplicate_headers_and_bad_zip(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "2025del.zip"

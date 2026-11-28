@@ -104,7 +104,16 @@ def read_nbi_archive(
             if wanted is not None and state not in wanted:
                 continue
             try:
-                text = zf.read(name).decode("utf-8-sig")
+                raw_member = zf.read(name)
+            try:
+                text = raw_member.decode("utf-8-sig")
+                text_encoding = "utf-8-sig"
+            except UnicodeDecodeError:
+                # Some legacy state exports contain byte values outside UTF-8.
+                # Latin-1 is a lossless byte-to-codepoint fallback; raw field
+                # values remain untouched for later semantic review.
+                text = raw_member.decode("latin-1")
+                text_encoding = "latin-1"
             except UnicodeDecodeError as exc:
                 raise NbiArchiveError(
                     f"Member {name} is not UTF-8 text: {exc}"
@@ -150,6 +159,7 @@ def read_nbi_archive(
                         blank_ids += 1
                 observations.append({
                     "source_year": archive_year,
+                    "source_text_encoding": text_encoding,
                     "source_member": name,
                     "state_code": state,
                     "source_row_ordinal": ordinal,
