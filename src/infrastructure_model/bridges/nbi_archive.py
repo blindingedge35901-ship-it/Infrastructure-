@@ -65,12 +65,11 @@ def read_nbi_archive(
     year: int | None = None,
     states: tuple[str, ...] | None = None,
 ):
-    """Return archive manifest, member manifests, and lossless raw observations.
+    """Return archive manifest, member manifests, and lossless observations.
 
-    Each observation retains its raw values, header, member, and one-based
+    Each observation retains raw values, header, member, and one-based
     data-row ordinal. A mapped fields dictionary is supplied only when row
-    width equals header width. Malformed rows remain in raw_values and are
-    never silently dropped.
+    width exactly matches the member header.
     """
     source = Path(path)
     if not source.is_file():
@@ -97,27 +96,20 @@ def read_nbi_archive(
 
         for name in names:
             base = Path(name).name
-            match = re.fullmatch(r"([A-Za-z]{2})\d{2}\.txt", base, re.IGNORECASE)
+            match = re.fullmatch(r"([A-Za-z]{2})(?:\d{2}|\d{4})\.txt", base, re.IGNORECASE)
             if not match:
                 continue
             state = match.group(1).upper()
             if wanted is not None and state not in wanted:
                 continue
-            try:
-                raw_member = zf.read(name)
+            raw_member = zf.read(name)
             try:
                 text = raw_member.decode("utf-8-sig")
                 text_encoding = "utf-8-sig"
             except UnicodeDecodeError:
-                # Some legacy state exports contain byte values outside UTF-8.
-                # Latin-1 is a lossless byte-to-codepoint fallback; raw field
-                # values remain untouched for later semantic review.
+                # Preserve all byte values losslessly for later semantic review.
                 text = raw_member.decode("latin-1")
                 text_encoding = "latin-1"
-            except UnicodeDecodeError as exc:
-                raise NbiArchiveError(
-                    f"Member {name} is not UTF-8 text: {exc}"
-                ) from exc
             reader = csv.reader(
                 io.StringIO(text, newline=""), delimiter=",", quotechar="'"
             )
@@ -172,10 +164,9 @@ def read_nbi_archive(
                     "structure_number_raw": structure_id,
                     "fields": dict(zip(header, values)) if width_ok else None,
                 })
-
             member_manifests.append(NbiMemberManifest(
-                name, state, archive_year, len(header), row_count, valid, short, long,
-                dict(record_types),
+                name, state, archive_year, len(header), row_count, valid,
+                short, long, dict(record_types),
                 {key: count for key, count in type1_ids.items() if count > 1},
                 blank_ids,
             ))
@@ -186,19 +177,14 @@ def read_nbi_archive(
     return manifest, tuple(member_manifests), observations
 
 
-def summarize_archive(
-    manifest: NbiArchiveManifest,
-    members: tuple[NbiMemberManifest, ...],
-) -> dict[str, Any]:
+def summarize_archive(manifest: NbiArchiveManifest, members: tuple[NbiMemberManifest, ...]):
     """Return a compact JSON-serializable archive QA summary."""
     return {
         "archive": asdict(manifest),
         "members": [asdict(member) for member in members],
         "selected_member_count": len(members),
         "all_member_rows": sum(member.row_count for member in members),
-        "all_type1_rows": sum(
-            member.record_type_counts.get("1", 0) for member in members
-        ),
+        "all_type1_rows": sum(member.record_type_counts.get("1", 0) for member in members),
         "all_width_exceptions": sum(
             member.short_rows + member.long_rows for member in members
         ),

@@ -10,7 +10,7 @@ from infrastructure_model.bridges.nbi_archive import (
 
 
 class TestNbiArchiveReader(unittest.TestCase):
-    def make_zip(self, root, rows, filename="2025del.zip"):
+    def make_zip(self, root, rows, filename="2025del.zip", member="CO25.txt"):
         path = Path(root) / filename
         with zipfile.ZipFile(path, "w") as archive:
             text = (
@@ -18,7 +18,7 @@ class TestNbiArchiveReader(unittest.TestCase):
                 + "\n".join(rows)
                 + "\n"
             )
-            archive.writestr("CO25.txt", text)
+            archive.writestr(member, text)
         return path
 
     def test_preserves_rows_and_duplicates_with_provenance(self):
@@ -49,16 +49,32 @@ class TestNbiArchiveReader(unittest.TestCase):
     def test_falls_back_to_latin1_for_legacy_member_bytes(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "2025del.zip"
+            payload = (
+                b"STATE_CODE_001,STRUCTURE_NUMBER_008,RECORD_TYPE_005A,VALUE\n"
+                + b"CO,'0001',1,caf"
+                + bytes([0xE9])
+                + b"\n"
+            )
             with zipfile.ZipFile(path, "w") as archive:
-                archive.writestr(
-                    "CO25.txt",
-                    ("STATE_CODE_001,STRUCTURE_NUMBER_008,RECORD_TYPE_005A,VALUE\\n"
-                     "CO,'0001',1,caf\\xe9\\n").encode("latin-1"),
-                )
+                archive.writestr("CO25.txt", payload)
             _, members, rows = read_nbi_archive(path, states=("CO",))
             self.assertEqual(members[0].row_count, 1)
             self.assertEqual(rows[0]["source_text_encoding"], "latin-1")
-            self.assertEqual(rows[0]["fields"]["VALUE"], "caf\u00e9")
+            self.assertEqual(rows[0]["fields"]["VALUE"], "café")
+
+    def test_accepts_2012_four_digit_member_suffix(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = self.make_zip(
+                directory,
+                ["08,'0001',1,A"],
+                filename="2012del.zip",
+                member="CO2012.txt",
+            )
+            manifest, members, rows = read_nbi_archive(path, states=("CO",))
+            self.assertEqual(manifest.year, 2012)
+            self.assertEqual(len(members), 1)
+            self.assertEqual(members[0].member_name, "CO2012.txt")
+            self.assertEqual(rows[0]["source_year"], 2012)
 
     def test_rejects_duplicate_headers_and_bad_zip(self):
         with tempfile.TemporaryDirectory() as directory:
