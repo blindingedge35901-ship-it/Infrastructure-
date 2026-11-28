@@ -35,6 +35,40 @@ class TestNbiArchiveReader(unittest.TestCase):
             self.assertEqual(rows[1]["source_row_ordinal"], 2)
             self.assertEqual(rows[0]["fields"]["VALUE"], "A")
 
+    def test_duplicate_groups_and_excess_occurrences_are_counted_separately(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = self.make_zip(
+                directory,
+                [
+                    "08,'A',1,first",
+                    "08,'A',1,second",
+                    "08,'A',1,third",
+                    "08,'B',1,fourth",
+                    "08,'B',1,fifth",
+                    "08,'C',1,sixth",
+                ],
+            )
+            _, members, rows = read_nbi_archive(path, states=("CO",))
+            duplicates = members[0].type1_duplicate_ids
+            self.assertEqual(duplicates, {"A": 3, "B": 2})
+            self.assertEqual(len(duplicates), 2)
+            self.assertEqual(sum(count - 1 for count in duplicates.values()), 3)
+            self.assertEqual(len(rows), 6)
+
+    def test_duplicate_key_comparison_preserves_exact_raw_whitespace(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = self.make_zip(
+                directory,
+                [
+                    "08,'A',1,first",
+                    "08,'A',1,second",
+                    "08,' A',1,leading-space",
+                    "08,'A ',1,trailing-space",
+                ],
+            )
+            _, members, _ = read_nbi_archive(path, states=("CO",))
+            self.assertEqual(members[0].type1_duplicate_ids, {"A": 2})
+
     def test_malformed_width_is_retained_not_mapped(self):
         with tempfile.TemporaryDirectory() as directory:
             path = self.make_zip(
