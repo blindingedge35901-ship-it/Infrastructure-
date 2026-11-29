@@ -80,3 +80,30 @@ The 2013 and 2014 one-record differences and 2019 two-record difference also rem
 - [State-level identifier discontinuity audit](state-level-identifier-discontinuity-audit.md)
 
 **Publication status:** Internal model QA only. Not approved as a public-facing finding.
+
+
+## Resolution update: 2017 West Virginia member (2026-11-29)
+
+The 2017 discrepancy is resolved. The original ZIP archive SHA-256 is
+`1e7a751f29ac3ff26d3c719195766260455464cc30082f035c3ea58b9d7d173c`,
+matching the hash already recorded in the manifest. The archive contains
+`WV.txt`, rather than the usual year-suffixed `WV17.txt` filename.
+
+The archive has 52 jurisdiction members. The prior member-discovery pattern
+recognized only 51 because it required the year suffix. The omitted
+`WV.txt` file contains 7,228 data rows, all with
+`RECORD_TYPE_005A = 1`. It contains no repeated Item 8 structure numbers
+within that member. Adding West Virginia changes the national Type 1 count
+from 607,774 to **615,002**, and the member count from 51 to **52**.
+The existing four duplicate-ID groups and four excess duplicate rows are
+unchanged by this addition.
+
+The machine-readable post-2013 manifest has been corrected accordingly.
+This resolves the 2017 +7,228 discrepancy between the continuity screen and
+the previous manifest; it does not resolve the smaller differences in 2013,
+2014, or 2019, nor the 2004–2012 raw-count differences. Those remain open.
+
+**Disposition:** 2017 corrected manifest count is a calculated/derived result
+from the exact archived ZIP, with archive hash retained. Do not interpret the
+year-over-year count movement as physical stock flow without identity and
+event reconciliation.
