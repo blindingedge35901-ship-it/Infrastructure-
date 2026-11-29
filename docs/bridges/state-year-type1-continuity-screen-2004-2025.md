@@ -62,9 +62,13 @@ These are raw Type 1 record counts across available archive members, not dedupli
 | OH | 2016–2017 | 28,284 | 27,345 | -939 | -3.32% |
 | OK | 2012–2013 | 23,781 | 22,912 | -869 | -3.65% |
 | OR | 2013–2014 | 7,656 | 8,052 | +396 | +5.17% |
+| TX | 2006–2007 | 49,596 | 50,330 | +734 | +1.48% |
+| TX | 2008–2009 | 50,646 | 51,173 | +527 | +1.04% |
+| TX | 2021–2022 | 55,175 | 55,701 | +526 | +0.95% |
+| TX | 2022–2023 | 55,701 | 56,313 | +612 | +1.10% |
 | VA | 2009–2010 | 14,272 | 13,522 | -750 | -5.26% |
 
-The table applies the stated threshold. Some large absolute changes are below 5%; both thresholds are intentional.
+The table applies the stated threshold: absolute percentage change at least 5% **or** absolute count change at least 500.
 
 ### Interpretation guardrails
 
