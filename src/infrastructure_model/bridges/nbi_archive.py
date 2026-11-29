@@ -96,7 +96,7 @@ def read_nbi_archive(
 
         for name in names:
             base = Path(name).name
-            match = re.fullmatch(r"([A-Za-z]{2})(?:\d{2}|\d{4})\.txt", base, re.IGNORECASE)
+            match = re.fullmatch(r"([A-Za-z]{2})(?:\d{2}|\d{4})?\.txt", base, re.IGNORECASE)
             if not match:
                 continue
             state = match.group(1).upper()

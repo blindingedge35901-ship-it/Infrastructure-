@@ -110,6 +110,24 @@ class TestNbiArchiveReader(unittest.TestCase):
             self.assertEqual(members[0].member_name, "CO2012.txt")
             self.assertEqual(rows[0]["source_year"], 2012)
 
+    def test_accepts_unsuffixed_state_member_with_explicit_year(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = self.make_zip(
+                directory,
+                ["54,'0001',1,A"],
+                filename="2017del.zip",
+                member="WV.txt",
+            )
+            manifest, members, rows = read_nbi_archive(
+                path, year=2017, states=("WV",)
+            )
+            self.assertEqual(manifest.year, 2017)
+            self.assertEqual(len(members), 1)
+            self.assertEqual(members[0].member_name, "WV.txt")
+            self.assertEqual(members[0].state_code, "WV")
+            self.assertEqual(members[0].record_type_counts, {"1": 1})
+            self.assertEqual(rows[0]["source_member"], "WV.txt")
+
     def test_rejects_duplicate_headers_and_bad_zip(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "2025del.zip"
