@@ -132,8 +132,8 @@ class TestNbiArchiveReader(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "2025del.zip"
             payload = (
-                "STATE_CODE_001,STRUCTURE_NUMBER_008,RECORD_TYPE_005A,TEXT,NEXT\\n"
-                "CO,'0001',1,'OP'',99.99\\n"
+                "STATE_CODE_001,STRUCTURE_NUMBER_008,RECORD_TYPE_005A,TEXT,NEXT\n"
+                "CO,'0001',1,'OP'',99.99\n"
             )
             with zipfile.ZipFile(path, "w") as archive:
                 archive.writestr("CO25.txt", payload)
