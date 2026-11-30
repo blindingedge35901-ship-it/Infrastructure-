@@ -16,7 +16,7 @@ class TestLegacyNbiCoordinateDecoder(unittest.TestCase):
         self.assertIsNone(decode_nbi_dms(None, degree_digits=2, sign=1))
 
     def test_rejects_invalid_width_and_non_digits(self):
-        for value in ("3527185", "35A71855", " 35271855 "):
+        for value in ("3527185", "35A71855", "3527 1855"):
             with self.subTest(value=value), self.assertRaises(ValueError):
                 decode_nbi_dms(value, degree_digits=2, sign=1)
 
