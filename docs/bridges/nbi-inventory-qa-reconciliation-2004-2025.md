@@ -1,109 +1,104 @@
-# NBI Inventory QA Reconciliation: Archive Manifest vs. Continuity Screen
+# NBI Inventory QA Reconciliation: Corrected Archive Counts (2004–2025)
 
-**Status:** Reconciliation finding; unresolved discrepancies are quarantined from model inputs.  
-**Scope:** National Type 1 archive counts, 2004–2025.  
-**Purpose:** Prevent exploratory continuity-screen counts from silently replacing the year-versioned archive QA baseline.
+**Status:** The two known extraction discrepancies described in the prior reconciliation are resolved by the West Virginia member-discovery correction and the FHWA quote-parser correction. This document supersedes the earlier comparison tables below; it does not certify the archive counts as deduplicated physical-bridge stocks.
+**Scope:** National Type 1 archive counts from annual FHWA NBI ZIPs, 2004–2025.
+**Use:** Internal inventory QA and reproducibility. Not a physical stock-flow series or a calibrated model input.
 
 ## Executive finding
 
-The exploratory state-year continuity screen and the previously committed archive QA outputs do not fully reproduce one another. The difference is small in most years, but the 2017 post-2013 result is a major exception. The continuity screen is therefore a lead-generation artifact only. It is not an approved national inventory series and must not be used to infer physical stock flows or calibrate forecasts.
+The previous reconciliation compared an exploratory continuity screen with archive QA outputs that contained extraction defects. Two causes have since been identified and corrected:
 
-## Comparisons
+1. **2017 West Virginia member discovery:** The 2017 archive contains `WV.txt`, without the usual year suffix. The earlier member selector omitted it. The member contains 7,228 Type 1 rows. The corrected archive contains 52 members and 615,002 Type 1 records.
+2. **FHWA CSV quote handling:** FHWA's comma-delimited NBI files use a single quote as text qualifier. The reader now explicitly uses `quotechar="'"` and `doublequote=False`. This prevents doubled apostrophes in source text from swallowing delimiters and shifting fields.
 
-### 2004–2012
+After these corrections, the archive Type 1 totals match the independent continuity screen for every year from 2004 through 2025. This is a reconciliation of extracted record counts, not proof that each row represents a unique physical bridge or that year-to-year changes represent additions and removals.
 
-The continuity screen reports these national raw Type 1 totals. The earlier all-state archive QA reports raw Type 1 totals as follows:
+## Corrected national Type 1 counts
 
-| Year | Continuity screen | Earlier archive QA | Screen minus QA |
-|---:|---:|---:|---:|
-| 2004 | 607,338 | 607,335 | +3 |
-| 2005 | 608,297 | 608,295 | +2 |
-| 2006 | 609,876 | 609,874 | +2 |
-| 2007 | 612,204 | 612,202 | +2 |
-| 2008 | 613,764 | 613,762 | +2 |
-| 2009 | 608,419 | 608,417 | +2 |
-| 2010 | 604,493 | 604,492 | +1 |
-| 2011 | 605,103 | 605,102 | +1 |
-| 2012 | 607,380 | 607,379 | +1 |
+| Year | Type 1 records | Archive members |
+|---:|---:|---:|
+| 2004 | 607,338 | 52 |
+| 2005 | 608,297 | 52 |
+| 2006 | 609,876 | 52 |
+| 2007 | 612,204 | 52 |
+| 2008 | 613,764 | 52 |
+| 2009 | 608,419 | 52 |
+| 2010 | 604,493 | 52 |
+| 2011 | 605,103 | 52 |
+| 2012 | 607,380 | 52 |
+| 2013 | 607,751 | 52 |
+| 2014 | 610,749 | 52 |
+| 2015 | 611,845 | 52 |
+| 2016 | 614,387 | 52 |
+| 2017 | 615,002 | 52 |
+| 2018 | 616,096 | 53 |
+| 2019 | 617,084 | 54 |
+| 2020 | 618,456 | 54 |
+| 2021 | 619,622 | 54 |
+| 2022 | 620,669 | 54 |
+| 2023 | 621,581 | 54 |
+| 2024 | 623,218 | 54 |
+| 2025 | 624,193 | 53 |
 
-The continuity screen did not apply the pre-2013 highway-bridge filter. Its raw Type 1 totals are not comparable to the filtered highway-bridge totals in the earlier QA report. The small raw-count differences above remain unexplained and require parser/member-level reconciliation.
+Member counts vary as the archive's jurisdiction coverage changes. They should not be forced to a constant 52.
 
-### 2013–2025
+## Corrected 2004–2012 historical highway-filter counts
 
-The continuity screen totals and the committed post-2013 QA manifest compare as follows:
+These are derived counts using the historical filter documented in the legacy QA manifest:
 
-| Year | Continuity screen | QA manifest | Screen minus manifest |
-|---:|---:|---:|---:|
-| 2013 | 607,751 | 607,750 | +1 |
-| 2014 | 610,749 | 610,748 | +1 |
-| 2015 | 611,845 | 611,845 | 0 |
-| 2016 | 614,387 | 614,387 | 0 |
-| 2017 | 615,002 | 607,774 | +7,228 |
-| 2018 | 616,096 | 616,096 | 0 |
-| 2019 | 617,084 | 617,082 | +2 |
-| 2020 | 618,456 | 618,456 | 0 |
-| 2021 | 619,622 | 619,622 | 0 |
-| 2022 | 620,669 | 620,669 | 0 |
-| 2023 | 621,581 | 621,581 | 0 |
-| 2024 | 623,218 | 623,218 | 0 |
-| 2025 | 624,193 | 624,193 | 0 |
+- `RECORD_TYPE_005A == 1`
+- `STRUCTURE_LEN_MT_049 >= 6.1` metres
+- `BRIDGE_LEN_IND_112 == Y`
+- `SERVICE_ON_042A` in `[1, 4, 5, 6, 7, 8]`
 
-The committed manifest records 51 archive members in 2017, while the continuity screen says 52. The 2017 total difference is therefore a high-priority extraction/member-set discrepancy, not a plausible physical inventory change. The exact member list and raw per-member counts must be inspected before assigning a cause.
+| Year | Type 1 records | Historical highway filter |
+|---:|---:|---:|
+| 2004 | 607,338 | 594,100 |
+| 2005 | 608,297 | 595,668 |
+| 2006 | 609,876 | 597,561 |
+| 2007 | 612,204 | 599,880 |
+| 2008 | 613,764 | 601,506 |
+| 2009 | 608,419 | 603,310 |
+| 2010 | 604,493 | 604,493 |
+| 2011 | 605,103 | 605,103 |
+| 2012 | 607,380 | 607,380 |
 
-The 2013 and 2014 one-record differences and 2019 two-record difference also remain unresolved. Exact archive hashes in the QA manifest provide a reproducible source-vintage anchor; any reconciliation must use those same archive bytes.
+The 2008 Type 1 and historical highway-filter totals match the FHWA-published 2008 archive counts.
 
-## Required resolution procedure
+## Disposition of prior discrepancies
 
-1. Treat the committed archive QA manifest as the current reproducibility anchor, not as infallible ground truth.
-2. Re-open the exact annual ZIP bytes identified by the manifest SHA-256 and independently enumerate every member.
-3. Compare exact member names, jurisdiction codes, record counts, header widths, encodings, and Type 1 row counts between the two extraction implementations.
-4. For 2017, identify the member present in one result but absent in the other, or identify the parser/counting difference if member sets match.
-5. For 2004–2012, compare raw Type 1 counts first, before applying the highway filter. Then compare the four historical filter fields separately.
-6. For 2013, 2014, and 2019, locate the exact row-level difference; do not assume it is a duplicate or a data correction.
-7. Add regression tests for each resolved discrepancy and regenerate the affected QA outputs from a single documented parser/version.
-8. Preserve the prior outputs and record any supersession explicitly. Never overwrite a source-vintage result without a reconciliation record.
+- **2004–2012:** The former one-to-three-record raw Type 1 differences are resolved. Corrected archive totals match the continuity screen in all nine years.
+- **2013:** Corrected Type 1 count is 607,751; the prior manifest value 607,750 was one low.
+- **2014:** Corrected Type 1 count is 610,749; the prior manifest value 610,748 was one low.
+- **2017:** Corrected Type 1 count is 615,002; the prior manifest omitted the 7,228-row West Virginia member.
+- **2019:** Corrected Type 1 count is 617,084; the prior manifest value 617,082 was two low.
+- **Other 2015–2016 and 2018, 2020–2025 totals:** The corrected parser did not change their Type 1 totals.
 
-## Model treatment pending resolution
+The original archive hashes and byte counts remain the source-vintage anchors. The fixes change member discovery and parsing behavior, not the archived source bytes.
 
-- **Observed/source-reported:** Published FHWA archive totals and exact archive-member contents, each tied to a named vintage.
-- **Calculated/derived:** Recomputed row counts from a documented parser and filter implementation.
-- **Unresolved:** The discrepancies listed above.
-- Do not use the continuity-screen totals as physical inventory stocks.
-- Do not interpret differences between annual totals as construction, removal, replacement, or deterioration.
-- Do not calibrate stock-flow or condition-transition parameters from this series until member-level reconciliation and identity/event reconstruction are complete.
+## QA limits and model treatment
 
-## Source artifacts
+- These are **archive Type 1 record counts**, not deduplicated physical bridge counts.
+- The pre-2013 highway-filter totals are a separate derived population and must not be conflated with raw Type 1 totals.
+- Duplicate Item 8 diagnostics are exact source-key diagnostics. They are not proof of duplicate physical structures. The post-2013 duplicate diagnostics were separately checked for the affected years inspected; the pre-2013 duplicate diagnostics should remain treated as provisional until explicitly re-audited under the corrected parser.
+- The 2024 Pennsylvania one-row width anomaly remains preserved and flagged; it is not silently repaired.
+- Annual snapshot count differences must not be interpreted as construction, replacement, removal, or closure without asset identity and event reconciliation.
+- NBI annual snapshots are not annual inspections. Condition-transition work must use actual inspection dates and comparable rating definitions.
+- Do not calibrate stock-flow or deterioration parameters from these totals alone.
 
+## Evidence classification
+
+- **Observed/source-reported:** Archive bytes, archive hashes, member names, and source-row contents.
+- **Calculated/derived:** Parsed Type 1 counts, member counts, and the pre-2013 historical highway-filter totals.
+- **Unresolved:** Physical identity across years, interpretation of annual count changes, and the status of source-key duplicate groups as physical duplicates.
+
+## Related artifacts
+
+- [FHWA quote-parser reconciliation](nbi-csv-quote-parser-reconciliation.md)
+- [2017 West Virginia archive-member resolution](2017-west-virginia-archive-member-resolution.md)
+- [Legacy NBI aggregate QA manifest, 2004–2012](../../data/bridges/legacy_nbi_all_state_2004_2012_qa.json)
+- [Post-2013 aggregate QA manifest](../../data/bridges/post2013_nbi_all_jurisdiction_qa.json)
 - [Exploratory state-year continuity screen](state-year-type1-continuity-screen-2004-2025.md)
-- [All-state legacy NBI inventory QA report, 2004–2012](legacy-nbi-all-state-inventory-qa-2004-2012.md)
-- [Post-2013 all-jurisdiction NBI inventory QA manifest](../../data/bridges/post2013_nbi_all_jurisdiction_qa.json)
 - [State-level identifier discontinuity audit](state-level-identifier-discontinuity-audit.md)
 
 **Publication status:** Internal model QA only. Not approved as a public-facing finding.
-
-
-## Resolution update: 2017 West Virginia member (2026-11-29)
-
-The 2017 discrepancy is resolved. The original ZIP archive SHA-256 is
-`1e7a751f29ac3ff26d3c719195766260455464cc30082f035c3ea58b9d7d173c`,
-matching the hash already recorded in the manifest. The archive contains
-`WV.txt`, rather than the usual year-suffixed `WV17.txt` filename.
-
-The archive has 52 jurisdiction members. The prior member-discovery pattern
-recognized only 51 because it required the year suffix. The omitted
-`WV.txt` file contains 7,228 data rows, all with
-`RECORD_TYPE_005A = 1`. It contains no repeated Item 8 structure numbers
-within that member. Adding West Virginia changes the national Type 1 count
-from 607,774 to **615,002**, and the member count from 51 to **52**.
-The existing four duplicate-ID groups and four excess duplicate rows are
-unchanged by this addition.
-
-The machine-readable post-2013 manifest has been corrected accordingly.
-This resolves the 2017 +7,228 discrepancy between the continuity screen and
-the previous manifest; it does not resolve the smaller differences in 2013,
-2014, or 2019, nor the 2004–2012 raw-count differences. Those remain open.
-
-**Disposition:** 2017 corrected manifest count is a calculated/derived result
-from the exact archived ZIP, with archive hash retained. Do not interpret the
-year-over-year count movement as physical stock flow without identity and
-event reconciliation.
