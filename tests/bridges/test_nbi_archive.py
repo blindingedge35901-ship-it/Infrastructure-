@@ -128,6 +128,22 @@ class TestNbiArchiveReader(unittest.TestCase):
             self.assertEqual(members[0].record_type_counts, {"1": 1})
             self.assertEqual(rows[0]["source_member"], "WV.txt")
 
+    def test_single_quote_doubling_does_not_swallow_following_columns(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "2025del.zip"
+            payload = (
+                "STATE_CODE_001,STRUCTURE_NUMBER_008,RECORD_TYPE_005A,TEXT,NEXT\\n"
+                "CO,'0001',1,'OP'',99.99\\n"
+            )
+            with zipfile.ZipFile(path, "w") as archive:
+                archive.writestr("CO25.txt", payload)
+            _, members, rows = read_nbi_archive(path, states=("CO",))
+            self.assertEqual(members[0].row_count, 1)
+            self.assertEqual(members[0].valid_width_rows, 1)
+            self.assertEqual(members[0].short_rows + members[0].long_rows, 0)
+            self.assertEqual(rows[0]["fields"]["TEXT"], "OP'")
+            self.assertEqual(rows[0]["fields"]["NEXT"], "99.99")
+
     def test_rejects_duplicate_headers_and_bad_zip(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "2025del.zip"

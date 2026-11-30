@@ -111,7 +111,7 @@ def read_nbi_archive(
                 text = raw_member.decode("latin-1")
                 text_encoding = "latin-1"
             reader = csv.reader(
-                io.StringIO(text, newline=""), delimiter=",", quotechar="'"
+                io.StringIO(text, newline=""), delimiter=",", quotechar="'", doublequote=False
             )
             try:
                 header = next(reader)
