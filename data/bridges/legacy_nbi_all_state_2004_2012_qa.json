@@ -8,31 +8,122 @@
     "service_on": "SERVICE_ON_042A in [1,4,5,6,7,8]"
   },
   "annual_totals": {
-    "2004": {"type1":607335,"highway":594092,"bad_length_type1":147,"duplicate_groups":6,"duplicate_excess_rows":6,"member_count":52},
-    "2005": {"type1":608295,"highway":595662,"bad_length_type1":101,"duplicate_groups":6,"duplicate_excess_rows":6,"member_count":52},
-    "2006": {"type1":609874,"highway":597555,"bad_length_type1":32,"duplicate_groups":69,"duplicate_excess_rows":70,"member_count":52},
-    "2007": {"type1":612202,"highway":599875,"bad_length_type1":20,"duplicate_groups":69,"duplicate_excess_rows":70,"member_count":52},
-    "2008": {"type1":613762,"highway":601502,"bad_length_type1":12,"duplicate_groups":68,"duplicate_excess_rows":69,"member_count":52},
-    "2009": {"type1":608417,"highway":603306,"bad_length_type1":18,"duplicate_groups":62,"duplicate_excess_rows":62,"member_count":52},
-    "2010": {"type1":604492,"highway":604490,"bad_length_type1":0,"duplicate_groups":37,"duplicate_excess_rows":37,"member_count":52},
-    "2011": {"type1":605102,"highway":605100,"bad_length_type1":0,"duplicate_groups":36,"duplicate_excess_rows":36,"member_count":52},
-    "2012": {"type1":607379,"highway":607377,"bad_length_type1":0,"duplicate_groups":35,"duplicate_excess_rows":35,"member_count":52}
+    "2004": {
+      "type1": 607338,
+      "highway": 594100,
+      "bad_length_type1": 147,
+      "duplicate_groups": 6,
+      "duplicate_excess_rows": 6,
+      "member_count": 52
+    },
+    "2005": {
+      "type1": 608297,
+      "highway": 595668,
+      "bad_length_type1": 101,
+      "duplicate_groups": 6,
+      "duplicate_excess_rows": 6,
+      "member_count": 52
+    },
+    "2006": {
+      "type1": 609876,
+      "highway": 597561,
+      "bad_length_type1": 32,
+      "duplicate_groups": 69,
+      "duplicate_excess_rows": 70,
+      "member_count": 52
+    },
+    "2007": {
+      "type1": 612204,
+      "highway": 599880,
+      "bad_length_type1": 20,
+      "duplicate_groups": 69,
+      "duplicate_excess_rows": 70,
+      "member_count": 52
+    },
+    "2008": {
+      "type1": 613764,
+      "highway": 601506,
+      "bad_length_type1": 12,
+      "duplicate_groups": 68,
+      "duplicate_excess_rows": 69,
+      "member_count": 52
+    },
+    "2009": {
+      "type1": 608419,
+      "highway": 603310,
+      "bad_length_type1": 18,
+      "duplicate_groups": 62,
+      "duplicate_excess_rows": 62,
+      "member_count": 52
+    },
+    "2010": {
+      "type1": 604493,
+      "highway": 604493,
+      "bad_length_type1": 0,
+      "duplicate_groups": 37,
+      "duplicate_excess_rows": 37,
+      "member_count": 52
+    },
+    "2011": {
+      "type1": 605103,
+      "highway": 605103,
+      "bad_length_type1": 0,
+      "duplicate_groups": 36,
+      "duplicate_excess_rows": 36,
+      "member_count": 52
+    },
+    "2012": {
+      "type1": 607380,
+      "highway": 607380,
+      "bad_length_type1": 0,
+      "duplicate_groups": 35,
+      "duplicate_excess_rows": 35,
+      "member_count": 52
+    }
   },
   "archives": {
-    "2004":{"sha256":"bf257fcef20dcef616dbc79ec30d5afc8a7b743c148a4a7bb65ec8963fce27ef","bytes":52355355},
-    "2005":{"sha256":"2b58099750e2111e9e864b5ac3a723b7d08ee2ad02575efe407d0ab38df6140c","bytes":52895660},
-    "2006":{"sha256":"f4aec3682324c3b13951d7b348479a0c92005a0c878cff183210432a4e6101f3","bytes":53691019},
-    "2007":{"sha256":"4a8be076fbad24e581279892a9189c19d73068215f463fe4efa475948a1119f0","bytes":54250418},
-    "2008":{"sha256":"77e8e42ab010a1e2de2029bd79dc52866f76697a0eb621e91414d543a8033d4b","bytes":54619368},
-    "2009":{"sha256":"1305a5a1eaf7c37d2b7a39759757e83528bd7fbc7c2d18f9066a945cde3bf50c","bytes":54727441},
-    "2010":{"sha256":"d14cb0d16e95a45df802de7ddd0cc2c319e0348b5dfc72cb519f3623d67d0ee4","bytes":49694302},
-    "2011":{"sha256":"33c84b115651a17a1a9df228cdf0b4a91085162b6c996b3c7fb10956e5bba7a8","bytes":50116830},
-    "2012":{"sha256":"b041649a0b6fb430767771522f3f469e89b4f170321eea7f95b60e2b5eab41b9","bytes":50463438}
+    "2004": {
+      "sha256": "bf257fcef20dcef616dbc79ec30d5afc8a7b743c148a4a7bb65ec8963fce27ef",
+      "bytes": 52355355
+    },
+    "2005": {
+      "sha256": "2b58099750e2111e9e864b5ac3a723b7d08ee2ad02575efe407d0ab38df6140c",
+      "bytes": 52895660
+    },
+    "2006": {
+      "sha256": "f4aec3682324c3b13951d7b348479a0c92005a0c878cff183210432a4e6101f3",
+      "bytes": 53691019
+    },
+    "2007": {
+      "sha256": "4a8be076fbad24e581279892a9189c19d73068215f463fe4efa475948a1119f0",
+      "bytes": 54250418
+    },
+    "2008": {
+      "sha256": "77e8e42ab010a1e2de2029bd79dc52866f76697a0eb621e91414d543a8033d4b",
+      "bytes": 54619368
+    },
+    "2009": {
+      "sha256": "1305a5a1eaf7c37d2b7a39759757e83528bd7fbc7c2d18f9066a945cde3bf50c",
+      "bytes": 54727441
+    },
+    "2010": {
+      "sha256": "d14cb0d16e95a45df802de7ddd0cc2c319e0348b5dfc72cb519f3623d67d0ee4",
+      "bytes": 49694302
+    },
+    "2011": {
+      "sha256": "33c84b115651a17a1a9df228cdf0b4a91085162b6c996b3c7fb10956e5bba7a8",
+      "bytes": 50116830
+    },
+    "2012": {
+      "sha256": "b041649a0b6fb430767771522f3f469e89b4f170321eea7f95b60e2b5eab41b9",
+      "bytes": 50463438
+    }
   },
   "notes": [
     "Member selection: basename matches two- or four-digit year suffix, e.g. CO08.txt or CO2012.txt.",
     "Encoding: UTF-8-sig, falling back to Latin-1 only on UnicodeDecodeError.",
     "Duplicate keys: exact raw Item 8 string, Type 1 rows only; no trimming or case normalization.",
-    "Malformed-width rows remain in raw source and are not repaired by this aggregate scan."
+    "Malformed-width rows remain in raw source and are not repaired by this aggregate scan.",
+    "CSV parsing uses the FHWA single-quote text qualifier with doublequote=False. This prevents doubled apostrophes in source text from swallowing delimiters and shifting subsequent records. Reprocessed 2004-2012 totals are documented in docs/bridges/nbi-csv-quote-parser-reconciliation.md."
   ]
 }

@@ -8,7 +8,7 @@
       "archive_sha256": "2586152e24d35343a9ae301cff9df6a714a8c6196363a1ebaa7885a508d8b119",
       "archive_bytes": 50406267,
       "member_count": 52,
-      "type1_records": 607750,
+      "type1_records": 607751,
       "duplicate_id_groups": 3,
       "duplicate_excess_rows": 3,
       "member_codes": [
@@ -71,7 +71,7 @@
       "archive_sha256": "e7bd7d30383a157d70523e1bd97aaa91d33e07a9ce118394495142a2083a0c5f",
       "archive_bytes": 50753367,
       "member_count": 52,
-      "type1_records": 610748,
+      "type1_records": 610749,
       "duplicate_id_groups": 2,
       "duplicate_excess_rows": 2,
       "member_codes": [
@@ -387,7 +387,7 @@
       "archive_sha256": "0531acaac8bccfe863413ac4a21ce92683c8ae67dd68c111d73b58a85a30927c",
       "archive_bytes": 52398526,
       "member_count": 54,
-      "type1_records": 617082,
+      "type1_records": 617084,
       "duplicate_id_groups": 4,
       "duplicate_excess_rows": 4,
       "member_codes": [
@@ -836,5 +836,8 @@
         "WY"
       ]
     }
+  ],
+  "notes": [
+    "CSV parsing uses the FHWA single-quote text qualifier with doublequote=False to preserve field boundaries when apostrophes are doubled in source text. 2013, 2014, and 2019 Type 1 totals were corrected after reprocessing; see docs/bridges/nbi-csv-quote-parser-reconciliation.md."
   ]
 }
