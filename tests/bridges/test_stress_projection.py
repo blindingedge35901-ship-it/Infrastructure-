@@ -132,3 +132,16 @@ def test_evaluate_historical_condition_backtest_computes_mae_and_rmse() -> None:
     assert summary.windows_evaluated == 1
     assert math.isclose(summary.mae, 0.0, abs_tol=1e-9)
     assert math.isclose(summary.rmse, 0.0, abs_tol=1e-9)
+
+
+def test_backtest_flags_nan_and_out_of_range_grades_and_skips_single_points() -> None:
+    obs = [
+        ("SINGLE", "MT", 2021, 7.0, 0.22),
+        ("BAD_OBS", "MT", 2020, 8.0, float("nan")),
+        ("BAD_GRADE", "MT", 2020, 12.0, 0.10),
+    ]
+    summary = evaluate_historical_condition_backtest(obs)
+    assert summary.windows_evaluated == 0
+    assert math.isnan(summary.mae)
+    assert math.isnan(summary.rmse)
+    assert summary.gap_flagged_rows == 2
