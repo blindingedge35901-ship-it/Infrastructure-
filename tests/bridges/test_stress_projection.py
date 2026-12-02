@@ -10,6 +10,7 @@ from infrastructure_model.bridges.stress_projection import (
     BridgeRecordInput,
     ProjectionAssumptions,
     build_bridge_record_from_row,
+    build_bridge_records_from_continuity_rows,
     evaluate_historical_condition_backtest,
     project_bridge_stress_through_2040,
 )
@@ -103,8 +104,25 @@ def test_build_record_from_row_preserves_continuity_flag_and_rejects_blank_id() 
         build_bridge_record_from_row({"state": "MT"})
 
 
+def test_build_records_from_continuity_rows_maps_longitudinal_fields() -> None:
+    recs = build_bridge_records_from_continuity_rows(
+        [
+            {
+                "bridge_key": "27:00123",
+                "state_code": "27",
+                "year": 2025,
+                "Base_Grade": 7.0,
+                "review_queue_state": "ADJACENT_MATCH_CANDIDATE",
+            }
+        ]
+    )
+    assert len(recs) == 1
+    assert recs[0].record_id == "27:00123"
+    assert recs[0].jurisdiction == "27"
+    assert recs[0].continuity_flag == "ADJACENT_MATCH_CANDIDATE"
+
+
 def test_evaluate_historical_condition_backtest_computes_mae_and_rmse() -> None:
-    # Base grade 9.0 -> initial stress 0.0; +2 yrs * 0.015 = predicted 0.03 vs observed 0.03 -> error 0.0
     obs = [
         ("B1", "MT", 2020, 9.0, 0.0),
         ("B1", "MT", 2022, 8.7, 0.03),
