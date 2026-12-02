@@ -13,7 +13,7 @@ PROJECTION_HORIZON_YEAR = 2040
 # - FHWA NBI condition breakdown (~623,000 U.S. bridges: 44.1% Good, 49.1% Fair, 6.8% Poor;
 #   SNBI transition submittals starting 2026, transition tool sunset June 2026, verified SNBI due March 15, 2028)
 # - BLS Occupational Outlook Handbook (2025-2035): Civil Engineers ~380,600 jobs in 2025,
-#   +6% growth (+24,500 jobs), ~22,700 avg annual openings; Civil Engineering Technologists/Technicians +3% growth.
+#   +6% projected growth (+24,500 jobs), ~22,700 average annual openings; Civil Engineering Technologists/Technicians +3% growth.
 
 
 @dataclass(frozen=True)
@@ -85,6 +85,18 @@ class AnnualProjectionRow:
     projected_composite_stress: float
     used_assumed_workforce_inputs: bool
     data_gaps: list[str]
+
+
+@dataclass(frozen=True)
+class BacktestSummary:
+    """Summary metrics from rolling window checks on historical/observed series."""
+
+    model_classification: str
+    windows_evaluated: int
+    mae: float
+    rmse: float
+    gap_flagged_rows: int
+    notes: list[str]
 
 
 def _clamp01(value: float) -> float:
@@ -164,6 +176,108 @@ def _derive_workforce_stress(
     opening_pressure = _clamp01(intensity)
     score = _clamp01(0.55 * replacement_deficit + 0.45 * opening_pressure)
     return score, used_assumption
+
+
+def build_bridge_record_from_row(
+    row: dict[str, object],
+    *,
+    default_observed_year: int = 2026,
+) -> BridgeRecordInput:
+    """Construct a BridgeRecordInput from a dictionary/row while preserving continuity flags.
+
+    Expected optional keys in row:
+    - record_id / bridge_id / id
+    - jurisdiction / state
+    - observed_year / year
+    - base_grade / Base_Grade
+    - poor_share / Poor_Share
+    - fair_share / Fair_Share
+    - job_opening_intensity / Job_Opening_Intensity
+    - labor_replacement_ratio / Labor_Replacement_Ratio
+    - continuity_flag / continuity_state (defaults to 'OBSERVED')
+    """
+    raw_id = row.get("record_id") or row.get("bridge_id") or row.get("id")
+    if raw_id is None or str(raw_id).strip() == "":
+        raise ValueError("Bridge row is missing a non-empty record_id / bridge_id / id.")
+
+    raw_jurisdiction = row.get("jurisdiction") or row.get("state") or "UNKNOWN"
+    raw_year = row.get("observed_year") or row.get("year") or default_observed_year
+    observed_year = int(raw_year)
+
+    def _opt_float(*keys: str) -> float | None:
+        for k in keys:
+            if k in row and row[k] is not None and row[k] != "":
+                val = float(row[k])
+                if not math.isnan(val):
+                    return val
+        return None
+
+    continuity_raw = row.get("continuity_flag") or row.get("continuity_state") or "OBSERVED"
+    continuity_flag = str(continuity_raw).strip() or "OBSERVED"
+
+    return BridgeRecordInput(
+        record_id=str(raw_id).strip(),
+        jurisdiction=str(raw_jurisdiction).strip(),
+        observed_year=observed_year,
+        base_grade=_opt_float("base_grade", "Base_Grade"),
+        poor_share=_opt_float("poor_share", "Poor_Share"),
+        fair_share=_opt_float("fair_share", "Fair_Share"),
+        job_opening_intensity=_opt_float("job_opening_intensity", "Job_Opening_Intensity"),
+        labor_replacement_ratio=_opt_float("labor_replacement_ratio", "Labor_Replacement_Ratio"),
+        continuity_flag=continuity_flag,
+    )
+
+
+def evaluate_historical_condition_backtest(
+    observations: Iterable[tuple[str, str, int, float, float]],
+    *,
+    annual_drift_per_year: float = 0.015,
+) -> BacktestSummary:
+    """Evaluate simple multi-year condition-stress extrapolation against observed historical points.
+
+    Each tuple in `observations` is `(record_id, jurisdiction, year, base_grade, observed_condition_stress)`.
+    Does not fabricate missing data; skips pairs where observed stress is NaN.
+    """
+    grouped: dict[str, list[tuple[int, float, float]]] = {}
+    gap_flagged_rows = 0
+
+    for record_id, _jurisdiction, year, base_grade, obs_stress in observations:
+        if math.isnan(obs_stress) or not (0.0 <= base_grade <= 9.0):
+            gap_flagged_rows += 1
+            continue
+        grouped.setdefault(record_id, []).append((year, base_grade, obs_stress))
+
+    abs_errors: list[float] = []
+    sq_errors: list[float] = []
+
+    for pts in grouped.values():
+        pts_sorted = sorted(pts, key=lambda x: x[0])
+        if len(pts_sorted) < 2:
+            continue
+        base_year, base_grade, _ = pts_sorted[0]
+        base_stress = 1.0 - (base_grade / 9.0)
+        for yr, _g, obs_val in pts_sorted[1:]:
+            elapsed = max(0, yr - base_year)
+            pred_val = _clamp01(base_stress + elapsed * annual_drift_per_year)
+            err = pred_val - obs_val
+            abs_errors.append(abs(err))
+            sq_errors.append(err * err)
+
+    n = len(abs_errors)
+    mae = (sum(abs_errors) / n) if n > 0 else float("nan")
+    rmse = math.sqrt(sum(sq_errors) / n) if n > 0 else float("nan")
+
+    return BacktestSummary(
+        model_classification=MODEL_CLASSIFICATION,
+        windows_evaluated=n,
+        mae=mae,
+        rmse=rmse,
+        gap_flagged_rows=gap_flagged_rows,
+        notes=[
+            "Evaluates condition stress baseline + linear drift only; excludes workforce/replacement terms.",
+            "Model remains MODEL UNDER DEVELOPMENT until calibrated and validated on full multi-year panels.",
+        ],
+    )
 
 
 def project_bridge_stress_through_2040(
