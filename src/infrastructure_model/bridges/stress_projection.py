@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 import math
-from typing import Iterable
+from typing import Iterable, Mapping
 
 MODEL_CLASSIFICATION = "MODEL UNDER DEVELOPMENT"
 PROJECTION_HORIZON_YEAR = 2040
@@ -226,6 +226,39 @@ def build_bridge_record_from_row(
         labor_replacement_ratio=_opt_float("labor_replacement_ratio", "Labor_Replacement_Ratio"),
         continuity_flag=continuity_flag,
     )
+
+
+def build_bridge_records_from_continuity_rows(
+    continuity_rows: Iterable[Mapping[str, object]],
+    *,
+    default_observed_year: int = 2026,
+) -> list[BridgeRecordInput]:
+    """Convert longitudinal continuity rows into BridgeRecordInput records without fabricating values.
+
+    Recognizes common longitudinal/continuity keys (`bridge_key`, `bridge_id`, `record_id`, `id`,
+    `state_code`, `state`, `jurisdiction`, `year`, `observed_year`, `continuity_status`,
+    `continuity_state`, `continuity_flag`, `review_queue_state`, `base_grade`, `Base_Grade`).
+    """
+    records: list[BridgeRecordInput] = []
+    for raw_row in continuity_rows:
+        row: dict[str, object] = dict(raw_row)
+        if "record_id" not in row and "bridge_id" not in row and "id" not in row:
+            bridge_key = row.get("bridge_key")
+            if bridge_key is not None and str(bridge_key).strip() != "":
+                row["record_id"] = str(bridge_key).strip()
+        if "jurisdiction" not in row and "state" not in row:
+            state_code = row.get("state_code")
+            if state_code is not None and str(state_code).strip() != "":
+                row["jurisdiction"] = str(state_code).strip()
+        if "continuity_flag" not in row and "continuity_state" not in row:
+            c_status = (
+                row.get("continuity_status")
+                or row.get("review_queue_state")
+                or "OBSERVED"
+            )
+            row["continuity_flag"] = str(c_status).strip() or "OBSERVED"
+        records.append(build_bridge_record_from_row(row, default_observed_year=default_observed_year))
+    return records
 
 
 def evaluate_historical_condition_backtest(
