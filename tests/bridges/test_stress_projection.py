@@ -9,6 +9,8 @@ from infrastructure_model.bridges.stress_projection import (
     MODEL_CLASSIFICATION,
     BridgeRecordInput,
     ProjectionAssumptions,
+    build_bridge_record_from_row,
+    evaluate_historical_condition_backtest,
     project_bridge_stress_through_2040,
 )
 
@@ -74,3 +76,41 @@ def test_invalid_weights_raise_value_error() -> None:
     bad = ProjectionAssumptions(condition_weight=0.7, workforce_weight=0.7)
     with pytest.raises(ValueError, match="Invalid ProjectionAssumptions"):
         project_bridge_stress_through_2040([], assumptions=bad)
+
+
+def test_build_record_from_row_preserves_continuity_flag_and_rejects_blank_id() -> None:
+    rec = build_bridge_record_from_row(
+        {
+            "bridge_id": "MT-104",
+            "state": "MT",
+            "year": 2025,
+            "Base_Grade": 6.0,
+            "continuity_state": "UNMATCHED_2024_2025",
+        }
+    )
+    assert rec.record_id == "MT-104"
+    assert rec.jurisdiction == "MT"
+    assert rec.observed_year == 2025
+    assert rec.base_grade == 6.0
+    assert rec.continuity_flag == "UNMATCHED_2024_2025"
+
+    rows = project_bridge_stress_through_2040(
+        [rec], assumptions=ProjectionAssumptions(base_year=2026, target_year=2026)
+    )
+    assert any("UNMATCHED_2024_2025" in g for g in rows[0].data_gaps)
+
+    with pytest.raises(ValueError, match="record_id"):
+        build_bridge_record_from_row({"state": "MT"})
+
+
+def test_evaluate_historical_condition_backtest_computes_mae_and_rmse() -> None:
+    # Base grade 9.0 -> initial stress 0.0; +2 yrs * 0.015 = predicted 0.03 vs observed 0.03 -> error 0.0
+    obs = [
+        ("B1", "MT", 2020, 9.0, 0.0),
+        ("B1", "MT", 2022, 8.7, 0.03),
+    ]
+    summary = evaluate_historical_condition_backtest(obs, annual_drift_per_year=0.015)
+    assert summary.model_classification == MODEL_CLASSIFICATION
+    assert summary.windows_evaluated == 1
+    assert math.isclose(summary.mae, 0.0, abs_tol=1e-9)
+    assert math.isclose(summary.rmse, 0.0, abs_tol=1e-9)
